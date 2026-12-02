@@ -3,7 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./reading-order": "./src/reading-order.ts"
+  },
   "types": "./src/index.ts",
-  "dependencies": { "zod": "^3.25.76" }
+  "dependencies": {
+    "zod": "^3.25.76"
+  }
 }

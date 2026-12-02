@@ -13,7 +13,7 @@ import {
   patchEntry,
   reorder,
 } from '../services/collections';
-import { readingOrder, readingTree, toMarkdown } from '../services/reading-order';
+import { markdownFilename, readingOrder, readingTree, toMarkdown } from '../services/reading-order';
 
 export function collectionRoutes({ sql }: Deps) {
   const r = new Hono();
@@ -50,10 +50,9 @@ export function collectionRoutes({ sql }: Deps) {
     if (format === 'tree') return c.json(await readingTree(sql, id));
     const order = await readingOrder(sql, id);
     if (format === 'md') {
-      const name = order.tree.collection.name.replace(/[^\w\- ]+/g, '').trim() || 'reading-order';
       return c.body(toMarkdown(order), 200, {
         'Content-Type': 'text/markdown; charset=utf-8',
-        'Content-Disposition': `attachment; filename="${name}.md"`,
+        'Content-Disposition': `attachment; filename="${markdownFilename(order)}"`,
       });
     }
     return c.json(order);

@@ -13,6 +13,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { AUDIBLE_LOCALES, type AudibleLocaleCode, type AudibleStatus, type SyncResult } from '@librarium/shared';
 import { Api, errorMessage } from '../../core/api';
 import { TextDialog } from '../../shared/text-dialog';
+import { environment } from '../../../environments/environment';
 
 const LOCALE_NAMES: Record<AudibleLocaleCode, string> = {
   com: 'United States (audible.com)', 'co.uk': 'United Kingdom', ca: 'Canada', 'com.au': 'Australia', de: 'Germany',
@@ -29,7 +30,23 @@ const LOCALE_NAMES: Record<AudibleLocaleCode, string> = {
     <div class="page">
       <div class="page-header"><h1>Audible &amp; sync</h1></div>
 
-      @if (status(); as s) {
+      @if (demo) {
+        <mat-card appearance="outlined" class="demo">
+          <mat-card-header>
+            <mat-icon mat-card-avatar>science</mat-icon>
+            <mat-card-title>Demo mode</mat-card-title>
+            <mat-card-subtitle>Audible connection is disabled here</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <p>This copy runs entirely in your browser with a sample Horus Heresy library. Nothing is sent anywhere,
+              and your edits are saved only in this browser.</p>
+            <p>To sync your real Audible library, run your own instance: a Node server plus Postgres, two Docker containers.</p>
+          </mat-card-content>
+          <mat-card-actions>
+            <a mat-flat-button [href]="repoUrl" target="_blank" rel="noopener"><mat-icon>code</mat-icon> Get it on GitHub</a>
+          </mat-card-actions>
+        </mat-card>
+      } @else if (status(); as s) {
         @if (s.connected) {
           <mat-card appearance="outlined">
             <mat-card-header>
@@ -109,6 +126,8 @@ export class SettingsPage implements OnInit {
   private snack = inject(MatSnackBar);
   private dialog = inject(MatDialog);
 
+  protected demo = environment.demo;
+  protected repoUrl = environment.repoUrl;
   protected locales = AUDIBLE_LOCALES;
   protected localeName = (l: AudibleLocaleCode | null) => (l ? LOCALE_NAMES[l] : '');
   protected status = signal<AudibleStatus | null>(null);
@@ -121,6 +140,7 @@ export class SettingsPage implements OnInit {
   protected redirectUrl = '';
 
   async ngOnInit() {
+    if (this.demo) return;
     this.status.set(await this.api.audibleStatus());
   }
 

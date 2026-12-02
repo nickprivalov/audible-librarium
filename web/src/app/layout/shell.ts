@@ -15,6 +15,8 @@ import { Auth } from '../core/auth';
 import { CollectionsStore } from '../core/collections-store';
 import { CollectionDialog, type CollectionDialogData } from '../shared/collection-dialog';
 import { Api } from '../core/api';
+import { environment } from '../../environments/environment';
+import { TextDialog } from '../shared/text-dialog';
 
 @Component({
   selector: 'app-shell',
@@ -58,8 +60,18 @@ import { Api } from '../core/api';
           @if (isMobile()) {
             <button mat-icon-button (click)="navOpen.set(true)"><mat-icon>menu</mat-icon></button>
           }
+          @if (demo) {
+            <span class="demo-chip" matTooltip="Sample data. Your changes are saved only in this browser.">
+              <mat-icon>science</mat-icon> Demo · sample data
+            </span>
+          }
           <span class="grow"></span>
-          <button mat-icon-button matTooltip="Log out" (click)="logout()"><mat-icon>logout</mat-icon></button>
+          @if (demo) {
+            <button mat-button (click)="resetDemo()" matTooltip="Restore the sample library"><mat-icon>restart_alt</mat-icon> Reset demo</button>
+            <a mat-icon-button [href]="repoUrl" target="_blank" rel="noopener" matTooltip="Source on GitHub"><mat-icon>code</mat-icon></a>
+          } @else {
+            <button mat-icon-button matTooltip="Log out" (click)="logout()"><mat-icon>logout</mat-icon></button>
+          }
         </mat-toolbar>
         <router-outlet />
       </mat-sidenav-content>
@@ -108,6 +120,9 @@ import { Api } from '../core/api';
     .count { margin-left: auto; font: var(--mat-sys-label-small); color: var(--mat-sys-on-surface-variant); }
     .toolbar { position: sticky; top: 0; z-index: 2; background: var(--mat-sys-surface); }
     a.active { background: var(--mat-sys-secondary-container); }
+    .demo-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 16px;
+      font: var(--mat-sys-label-large); color: var(--mat-sys-on-tertiary-container); background: var(--mat-sys-tertiary-container); }
+    .demo-chip mat-icon { font-size: 18px; width: 18px; height: 18px; }
   `,
 })
 export class Shell implements OnInit {
@@ -121,6 +136,8 @@ export class Shell implements OnInit {
     initialValue: false,
   });
   protected navOpen = signal(false);
+  protected demo = environment.demo;
+  protected repoUrl = environment.repoUrl;
   private collapsed = signal(new Set<string>());
   protected isCollapsed = (id: string) => this.collapsed().has(id);
   protected hasTree = computed(() => this.store.tree().length > 0);
@@ -146,6 +163,21 @@ export class Shell implements OnInit {
     const c = await this.api.createCollection(res);
     await this.store.refresh();
     this.router.navigate(['/collections', c.id]);
+  }
+
+  async resetDemo() {
+    const ok = await TextDialog.open(this.dialog, {
+      title: 'Reset the demo?',
+      message: 'Discards your changes and restores the sample library.',
+      confirmText: 'Reset',
+      danger: true,
+    });
+    if (ok === undefined) return;
+    const { demoBackend } = await import('../demo/demo-backend');
+    demoBackend.reset();
+    await this.store.refresh();
+    await this.router.navigateByUrl('/library');
+    location.reload();
   }
 
   async logout() {

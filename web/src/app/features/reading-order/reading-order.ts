@@ -20,7 +20,7 @@ import { Cover } from '../../shared/cover';
           <h1>{{ o.tree.collection.name }}</h1>
           <span class="spacer"></span>
           <a mat-stroked-button [routerLink]="['/collections', id(), 'flowchart']"><mat-icon>account_tree</mat-icon> Flowchart</a>
-          <a mat-stroked-button [href]="api.markdownUrl(id())" download><mat-icon>download</mat-icon> Markdown</a>
+          <button mat-stroked-button (click)="api.downloadMarkdown(id(), o.tree.collection.name)"><mat-icon>download</mat-icon> Markdown</button>
           <button mat-stroked-button (click)="print()"><mat-icon>print</mat-icon> Print</button>
         </div>
 

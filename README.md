@@ -4,6 +4,9 @@ Self-hosted manager for your Audible library: personal notes, ratings and tags p
 nestable **collections** (ordered or any-order), generated **reading orders**, and an
 interactive **flowchart** of each reading order. Built for untangling the Horus Heresy.
 
+**Live demo:** https://nickprivalov.github.io/audible-librarium/. It runs entirely in your browser with a sample
+library. Edits are saved in your browser only. Audible sync is disabled there.
+
 ## Stack
 
 | Part | Tech |
@@ -85,6 +88,18 @@ Cover images are cached in the `appdata` volume. Set `COOKIE_SECURE=true` when s
 (put a reverse proxy such as Caddy or Traefik in front for TLS).
 
 Backups: `docker compose exec db pg_dump -U librarium librarium > backup.sql`
+
+## Demo build (GitHub Pages)
+
+The `demo` build configuration swaps the HTTP backend for an in-browser fake API
+(`web/src/app/demo/`) seeded with sample data and stored in `localStorage`. No server is needed.
+
+```bash
+npm run start:demo -w web
+```
+
+`.github/workflows/pages.yml` builds and deploys it on every push to `main`.
+One-time setup: **Settings → Pages → Source: GitHub Actions**.
 
 ## Tests
 

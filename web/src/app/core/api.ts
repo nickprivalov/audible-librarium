@@ -37,7 +37,10 @@ export interface Facets {
   tags: string[];
 }
 
-export const coverUrl = (bookId: string) => `/api/books/${bookId}/cover`;
+let coverResolver = (bookId: string) => `/api/books/${bookId}/cover`;
+/** Demo build swaps this for generated SVG covers. */
+export const setCoverResolver = (fn: (bookId: string) => string) => (coverResolver = fn);
+export const coverUrl = (bookId: string) => coverResolver(bookId);
 
 /** Thin promise-based wrapper over the REST API. */
 @Injectable({ providedIn: 'root' })
@@ -88,7 +91,17 @@ export class Api {
   readingOrder = (id: string) => this.get<ReadingOrder>(`/collections/${id}/reading-order`);
   readingTree = (id: string) =>
     this.get<Extract<ReadingTreeNode, { kind: 'collection' }>>(`/collections/${id}/reading-order`, { format: 'tree' });
-  markdownUrl = (id: string) => `/api/collections/${id}/reading-order?format=md`;
+  /** Fetches the Markdown export and triggers a browser download. */
+  async downloadMarkdown(id: string, name: string) {
+    const md = await firstValueFrom(
+      this.http.get(`/api/collections/${id}/reading-order`, { params: { format: 'md' }, responseType: 'text' }),
+    );
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+    a.download = `${name.replace(/[^\w\- ]+/g, '').trim() || 'reading-order'}.md`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
 }
 
 /** Extracts the server's {error} message from an HttpErrorResponse. */
