@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.angular/
+coverage/
+test-results/
+playwright-report/
+data/
+.env
+*.log
+.credentials.json
+.test-data/
