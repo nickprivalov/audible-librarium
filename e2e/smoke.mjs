@@ -252,6 +252,22 @@ try {
   await page.screenshot({ path: join(SHOTS, '06-flowchart-card.png') });
   log('flowchart card ok');
 
+  // nodes are locked: dragging one leaves its model position unchanged
+  const nodePos = () =>
+    page.evaluate(() => {
+      const n = window.__librariumCy.nodes('[kind = "book"]').filter((x) => x.data('book').title === 'False Gods')[0];
+      return { ...n.position(), rendered: n.renderedPosition() };
+    });
+  const p0 = await nodePos();
+  await page.mouse.move(box.x + p0.rendered.x, box.y + p0.rendered.y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + p0.rendered.x + 120, box.y + p0.rendered.y + 80, { steps: 8 });
+  await page.mouse.up();
+  const p1 = await nodePos();
+  assert.deepEqual([p1.x, p1.y], [p0.x, p0.y], 'book node should not move when dragged');
+  assert.equal(await page.evaluate(() => window.__librariumCy.nodes().some((n) => n.grabbable())), false);
+  log('nodes locked ok');
+
   // wheel zoom changes zoom level
   const z0 = await page.evaluate(() => window.__librariumCy.zoom());
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

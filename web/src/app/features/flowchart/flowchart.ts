@@ -142,13 +142,12 @@ export class FlowchartPage {
       maxZoom: 3,
       wheelSensitivity: 0.3,
       boxSelectionEnabled: false,
-      autoungrabify: false,
+      autoungrabify: true, // nodes are fixed; layout owns positions (pan/zoom/tap still work)
       selectionType: 'single',
     });
     this.cy = cy;
     (window as unknown as { __librariumCy?: Core }).__librariumCy = cy; // e2e hook
 
-    // Compound boxes don't need dragging of their children apart; keep nodes grabbable for tidy-ups.
     this.ec = (cy as unknown as { expandCollapse(o: object): FlowchartPage['ec'] }).expandCollapse({
       layoutBy: this.layoutOptions(),
       fisheye: false,
